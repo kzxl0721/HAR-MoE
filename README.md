@@ -13,7 +13,7 @@
   <a href="#data">Data</a> ·
   <a href="#training">Training</a> ·
   <a href="#evaluation">Evaluation</a> ·
-  <a href="configs/paper.json">Configuration</a>
+  <a href="SPUR-MoE/configs/paper.json">Configuration</a>
 </p>
 
 **SPUR-MoE** uses one vision Transformer for ultrasound segmentation, classification, detection and landmark localization. It learns from **18,885 task-specific samples across 23 cohorts and nine anatomical categories**. Each image activates four experts per sparse layer. The mix of shared and task-private experts can change from image to image.
@@ -30,16 +30,16 @@ An expert can be useful for one task even if it rarely runs across the whole dat
 
 Each sparse layer has 16 experts. Eight are shared across all four tasks, and each task owns two private experts.
 
-1. **Build eight candidates.** The [router](spur_moe/models/routing.py) keeps both private experts and selects six shared experts using the image and organ identity. A learned gate divides probability mass between the two groups.
-2. **Execute four experts.** The router adds an image-, task- and organ-conditioned refinement score to each candidate’s log prior. The four highest scores determine which [experts](spur_moe/models/experts.py) run. A softmax over those scores weights their outputs for residual aggregation.
+1. **Build eight candidates.** The [router](SPUR-MoE/spur_moe/models/routing.py) keeps both private experts and selects six shared experts using the image and organ identity. A learned gate divides probability mass between the two groups.
+2. **Execute four experts.** The router adds an image-, task- and organ-conditioned refinement score to each candidate’s log prior. The four highest scores determine which [experts](SPUR-MoE/spur_moe/models/experts.py) run. A softmax over those scores weights their outputs for residual aggregation.
 
 Both private experts reach the second stage. An image can use zero, one or two of them.
 
 ### Usage-Triggered Expert Reactivation (UTER)
 
-During training, [UTER](spur_moe/models/uter.py) tracks how often each task actually executes each expert. After 2,000 warm-up steps, an expert qualifies for feedback only when its moving-average execution rate is below **2% for every task that can access it**.
+During training, [UTER](SPUR-MoE/spur_moe/models/uter.py) tracks how often each task actually executes each expert. After 2,000 warm-up steps, an expert qualifies for feedback only when its moving-average execution rate is below **2% for every task that can access it**.
 
-A probability floor helps experts that rarely reach the candidate set. A ranking loss helps candidates that miss the final four by comparing their scores with the lowest selected score. The [training loop](spur_moe/training.py) updates usage statistics after each optimizer step. Inference requires only the learned router and experts.
+A probability floor helps experts that rarely reach the candidate set. A ranking loss helps candidates that miss the final four by comparing their scores with the lowest selected score. The [training loop](SPUR-MoE/spur_moe/training.py) updates usage statistics after each optimizer step. Inference requires only the learned router and experts.
 
 ## Results
 
@@ -58,7 +58,7 @@ The paper reports the following results for the **four-task models** in Table 2.
 
 All scores are percentages except MRE, measured in pixels at 224 × 224. The classification columns cover the four binary cohorts. For **four-class breast cancer subtyping**, Table 3 reports 78.43% accuracy, 59.52% F1 and 73.92% AUC for SPUR-MoE.
 
-![Six examples comparing segmentation masks, detection boxes and landmark locations across models, with SPUR-MoE in the rightmost column](SPUR-MoE/assets/predictions.)
+![Six examples comparing segmentation masks, detection boxes and landmark locations across models, with SPUR-MoE in the rightmost column](SPUR-MoE/assets/predictions.png)
 
 *Figure 3 from the paper. Dashed cyan outlines mark ground truth and solid orange outlines show predictions. For landmarks, circles mark annotations and crosses show predictions.*
 
@@ -74,7 +74,7 @@ Table 4 isolates the effects of TBHR and UTER with the original load-balancing l
 | UTER only | 88.92 | 89.76 | 78.08 | 6.39 |
 | **TBHR + UTER** | **89.56** | **90.32** | **79.83** | **6.29** |
 
-![Execution rates by task at block 9 and differences in expert routing between tasks across blocks 6, 9 and 12](assets/routing.)
+![Execution rates by task at block 9 and differences in expert routing between tasks across blocks 6, 9 and 12](SPUR-MoE/assets/routing.png)
 
 *Figure 4. With UTER, mean cross-task Jensen–Shannon divergence over shared experts rose from 0.184 to 0.227 bits. The tasks learned more distinct routing patterns.*
 
@@ -86,18 +86,19 @@ Table 4 isolates the effects of TBHR and UTER with the original load-balancing l
 
 ## Getting started
 
-Run the following commands from the repository root with Python 3.10 or later. Install matching PyTorch and torchvision builds for your hardware. The unit tests run on CPU without datasets or pretrained weights.
+Use Python 3.10 or later. From the repository root, enter the `SPUR-MoE/` directory and run all subsequent commands there. Install matching PyTorch and torchvision builds for your hardware. The unit tests run on CPU without datasets or pretrained weights.
 
 ```bash
+cd SPUR-MoE
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-For training, place the ImageNet-1K MAE state dictionary for `timm` model `vit_base_patch16_224.mae` at `vit_base_patch16_224/pytorch_model.bin`. The [encoder](spur_moe/models/model.py) loads the backbone weights before replacing the three feed-forward layers. Paths in [paper.json](configs/paper.json) are relative to the repository root.
+For training, place the ImageNet-1K MAE state dictionary for `timm` model `vit_base_patch16_224.mae` at `vit_base_patch16_224/pytorch_model.bin`. The [encoder](SPUR-MoE/spur_moe/models/model.py) loads the backbone weights before replacing the three feed-forward layers. Paths in [paper.json](SPUR-MoE/configs/paper.json) are relative to `SPUR-MoE/`.
 
 ## Data
 
-The benchmark combines UUSIC25 and FMC-UIA. The authors split the released training data into training and validation partitions and used the released validation data for testing. The [cohort registry](spur_moe/data/cohorts.py) lists the expected counts, anatomical categories and prediction targets.
+The benchmark combines UUSIC25 and FMC-UIA. The authors split the released training data into training and validation partitions and used the released validation data for testing. The [cohort registry](SPUR-MoE/spur_moe/data/cohorts.py) lists the expected counts, anatomical categories and prediction targets.
 
 | Task | Source | Cohorts | Train | Validation | Test | Total |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -161,7 +162,7 @@ torchrun --standalone --nproc_per_node=2 train.py --config configs/paper.json
 | Setting | Main experiment |
 | :--- | :--- |
 | Encoder | ViT-B/16 at 224 × 224, MoE in blocks 6, 9 and 12 |
-| Sampling | [Shuffled round-robin](spur_moe/data/sampler.py) over 23 cohorts, one cohort per batch |
+| Sampling | [Shuffled round-robin](SPUR-MoE/spur_moe/data/sampler.py) over 23 cohorts, one cohort per batch |
 | Optimization | AdamW for 100 epochs, cosine decay from 1e-4 to 1e-6, seed 42 |
 | Routing | 8 shared experts, 2 private experts per task, 8 candidates, 4 executed |
 | Usage history | 2,000 warm-up steps, EMA decay 0.99, trigger threshold 0.02 |
@@ -170,10 +171,10 @@ torchrun --standalone --nproc_per_node=2 train.py --config configs/paper.json
 <details>
 <summary><strong>Implementation notes and checkpoint selection</strong></summary>
 
-- The [task heads](spur_moe/models/heads.py) use a GroupNorm segmentation decoder with equal BCE and soft Dice weights, CLS-token classification with 0.05 label smoothing, dense box regression and heatmap-based landmark localization.
-- The [augmentations](spur_moe/data/transforms.py) transform boxes alongside images and preserve landmark order. Small cohorts repeat until the largest cohort completes an epoch. Final batches may be shorter.
+- The [task heads](SPUR-MoE/spur_moe/models/heads.py) use a GroupNorm segmentation decoder with equal BCE and soft Dice weights, CLS-token classification with 0.05 label smoothing, dense box regression and heatmap-based landmark localization.
+- The [augmentations](SPUR-MoE/spur_moe/data/transforms.py) transform boxes alongside images and preserve landmark order. Small cohorts repeat until the largest cohort completes an epoch. Final batches may be shorter.
 - The optimizer uses weight decay 0.01 and clips the gradient norm at 1. The routing losses are averaged over layers with positive combined feedback. Distributed training pools feedback counts and execution events across ranks.
-- The [validation score](spur_moe/evaluation.py) averages one metric per cohort across all 23 cohorts. It uses segmentation Dice, classification macro-F1, box IoU and the fraction of landmarks within 10 pixels. The selected checkpoint is evaluated on the test split after training.
+- The [validation score](SPUR-MoE/spur_moe/evaluation.py) averages one metric per cohort across all 23 cohorts. It uses segmentation Dice, classification macro-F1, box IoU and the fraction of landmarks within 10 pixels. The selected checkpoint is evaluated on the test split after training.
 
 </details>
 
@@ -187,6 +188,6 @@ To evaluate a saved checkpoint, replace `RUN` with the run directory name. The c
 python evaluate.py outputs/RUN/best.pt --split test --batch-size 12
 ```
 
-The command writes `best.test.json` beside the checkpoint. Use `--split val` for validation. The [evaluator](spur_moe/evaluation.py) computes spatial metrics per image, averages them within each cohort and gives each cohort equal weight in the task mean. It reports binary classification and four-class subtyping separately.
+The command writes `best.test.json` beside the checkpoint. Use `--split val` for validation. The [evaluator](SPUR-MoE/spur_moe/evaluation.py) computes spatial metrics per image, averages them within each cohort and gives each cohort equal weight in the task mean. It reports binary classification and four-class subtyping separately.
 
 **Reading the JSON reports.** Multiply fractional scores by 100 to compare them with the percentage columns above. MRE is already in pixels. AUC is `null` when a class is absent from the evaluated split.
