@@ -16,7 +16,7 @@
 
 ![HAR-MoE architecture showing ultrasound inputs, a shared ViT encoder, segmentation and classification heads, and the two stages of expert selection](assets/overview.png)
 
-*Figure 2 from the paper. HAR-MoE replaces the feed-forward networks in ViT-B/16 blocks 6, 9 and 12. Within each block, all tokens from an image share the same four experts.*
+*Figure 2. HAR-MoE replaces the feed-forward networks in ViT-B/16 blocks 6, 9 and 12. Within each block, all tokens from an image share the same four experts.*
 
 ## Method
 
@@ -24,7 +24,7 @@ Segmentation provides a training signal at every pixel, while classification pro
 
 ![Comparison of single-pool, parallel multi-pool, condition-driven and hierarchical expert routing](assets/routing.png)
 
-*Figure 1 from the paper. In panel (d), the organ router can only choose experts that passed the task router.*
+*Figure 1. In panel (d), the organ router can only choose experts that passed the task router.*
 
 Both [routers](harmoe/routing.py) use the mean of the image’s token embeddings, including the CLS token. Each has its own multilayer perceptron and a learned affinity matrix.
 
@@ -51,7 +51,7 @@ Table 3 of the paper reports the following scores for models trained on both tas
 
 ![Heatmaps of task-level expert selection across 16 experts and organ-level selection for segmentation and classification across eight candidates](assets/activation.png)
 
-*Figure 3 from the paper. Panel (a) shows task-level selection. Panels (b) and (c) show organ-level selection for segmentation and classification. In (c), all three breast datasets have their highest selection rates in columns 3, 5, 6 and 7.*
+*Figure 3. Panel (a) shows task-level selection. Panels (b) and (c) show organ-level selection for segmentation and classification. In (c), all three breast datasets have their highest selection rates in columns 3, 5, 6 and 7.*
 
 Use [evaluation with `--routing`](#evaluation) to inspect expert selection in your own checkpoint. The [ablation results](#ablations) show how each affinity matrix affects performance.
 
@@ -110,8 +110,6 @@ python prepare_data.py --data data
 python prepare_data.py --data official --split-to data --seed 42
 ```
 
-The audit compares totals by target and organ with Table 1. The project copy contains 1,402 appendix images, while Table 1 lists 1,042. All available examples are retained. The other eight totals match. The original split membership cannot be inferred from aggregate counts.
-
 ## Training
 
 ```bash
@@ -163,23 +161,3 @@ Use `--split val` for validation. The [evaluator](harmoe/evaluation.py) reports 
 - **`datasets`** contains per-dataset scores. Segmentation uses per-image Dice and IoU at probability threshold 0.5. Classification uses accuracy, macro-F1 and ROC AUC (class 1 for binary, macro one-vs-rest for subtype). A missing class yields a null AUC.
 - **`groups`** gives an unweighted mean across datasets for segmentation, binary classification and breast subtyping separately.
 - **`selection_rate`** appears with `--routing`. It records the fraction of images selecting each expert by dataset, block and stage. For the default model, both stages use all 16 global expert IDs. Candidate rates sum to 8 and active rates sum to 4. Figure 3(b–c) displays only eight columns for the second stage.
-
-## Ablations
-
-Table 4 compares routing strategies and affinity priors. The three columns below show selected metrics from the paper in percent. To run each variant, set `--variant` during training, keep other settings fixed and give each run a distinct `--output`.
-
-| Method | `--variant` | Seg. Dice ↑ | Binary AUC ↑ | Subtype F1 ↑ |
-| :--- | :--- | ---: | ---: | ---: |
-| ViT-MTL | `vit` | 83.99 | 80.62 | 19.62 |
-| Flat routing | `flat` | 85.21 | 84.84 | 19.05 |
-| Flat routing with both priors | `flat-affinity` | 87.24 | 94.28 | 32.17 |
-| Hierarchical routing without priors | `hierarchical` | 86.94 | 91.35 | 35.95 |
-| Hierarchical with task prior | `task` | 87.38 | 92.97 | 49.37 |
-| Hierarchical with organ prior | `organ` | 87.35 | 92.38 | 51.73 |
-| **HAR-MoE** | `full` | **88.33** | **95.09** | **58.12** |
-
-Table 5 uses `--experts` values 8, 16, 32 and 64 with K1 = M/2 and K2 = M/4. Use `--aux-weight` values 0.1, 0.01, 0.001 or 0.0001 for the loss ablation. Larger models may require more GPU memory.
-
-## Verification scope
-
-The default model was checked with a four-step training run at batch size 32, validation over all 18 task directories, checkpoint reload and held-out evaluation. This verifies the pipeline. Full 100-epoch training, paper scores, active parameter counts and FLOPs have not been independently reproduced.
