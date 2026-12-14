@@ -1,0 +1,29 @@
+{
+  "data_root": "datasets",
+  "pretrained": "vit_base_patch16_224/pytorch_model.bin",
+  "output_dir": "outputs",
+  "seed": 42,
+  "image_size": 224,
+  "epochs": 100,
+  "global_batch_size": 24,
+  "workers": 2,
+  "learning_rate": 0.0001,
+  "min_learning_rate": 0.000001,
+  "moe_blocks": [6, 9, 12],
+  "routing": {
+    "shared_experts": 8,
+    "private_per_task": 2,
+    "k1": 8,
+    "k2": 4
+  },
+  "uter": {
+    "warmup_steps": 2000,
+    "decay": 0.99,
+    "threshold": 0.02,
+    "floor": 0.0625,
+    "lambda_floor": 0.01,
+    "lambda_rank": 0.01
+  },
+  "label_smoothing": 0.05,
+  "dice_weight": 0.5
+}
