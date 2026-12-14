@@ -8,7 +8,6 @@
   <a href="#data">Data</a> ·
   <a href="#training">Training</a> ·
   <a href="#evaluation">Evaluation</a> ·
-  <a href="#ablations">Ablations</a> ·
 </p>
 
 **HAR-MoE** uses one Vision Transformer for ultrasound segmentation and classification across **15 datasets and seven organs**. At each mixture-of-experts (MoE) layer, the task router selects eight candidate experts from a pool of 16. The organ router then chooses which four run for that image.
@@ -52,7 +51,7 @@ Table 3 of the paper reports the following scores for models trained on both tas
 
 *Figure 3. Panel (a) shows task-level selection. Panels (b) and (c) show organ-level selection for segmentation and classification. In (c), all three breast datasets have their highest selection rates in columns 3, 5, 6 and 7.*
 
-Use [evaluation with `--routing`](#evaluation) to inspect expert selection in your own checkpoint. The [ablation results](#ablations) show how each affinity matrix affects performance.
+Use [evaluation with `--routing`](#evaluation) to inspect expert selection in your own checkpoint. 
 
 ## Setup
 
