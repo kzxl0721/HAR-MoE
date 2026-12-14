@@ -18,7 +18,7 @@
 
 **SPUR-MoE** uses one vision Transformer for ultrasound segmentation, classification, detection and landmark localization. It learns from **18,885 task-specific samples across 23 cohorts and nine anatomical categories**. Each image activates four experts per sparse layer. The mix of shared and task-private experts can change from image to image.
 
-![SPUR-MoE architecture with a shared ViT-B/16 encoder, task-specific heads, two-stage routing and training-time expert reactivation](assets/overview.png)
+![SPUR-MoE architecture with a shared ViT-B/16 encoder, task-specific heads, two-stage routing and training-time expert reactivation](SPUR-MoE/assets/overview.png)
 
 *Figure 2 from the paper. The encoder routes each image at blocks 6, 9 and 12. All tokens from that image follow the same route within a block.*
 
@@ -58,7 +58,7 @@ The paper reports the following results for the **four-task models** in Table 2.
 
 All scores are percentages except MRE, measured in pixels at 224 × 224. The classification columns cover the four binary cohorts. For **four-class breast cancer subtyping**, Table 3 reports 78.43% accuracy, 59.52% F1 and 73.92% AUC for SPUR-MoE.
 
-![Six examples comparing segmentation masks, detection boxes and landmark locations across models, with SPUR-MoE in the rightmost column](assets/predictions.png)
+![Six examples comparing segmentation masks, detection boxes and landmark locations across models, with SPUR-MoE in the rightmost column](SPUR-MoE/assets/predictions.)
 
 *Figure 3 from the paper. Dashed cyan outlines mark ground truth and solid orange outlines show predictions. For landmarks, circles mark annotations and crosses show predictions.*
 
@@ -74,11 +74,11 @@ Table 4 isolates the effects of TBHR and UTER with the original load-balancing l
 | UTER only | 88.92 | 89.76 | 78.08 | 6.39 |
 | **TBHR + UTER** | **89.56** | **90.32** | **79.83** | **6.29** |
 
-![Execution rates by task at block 9 and differences in expert routing between tasks across blocks 6, 9 and 12](assets/routing.png)
+![Execution rates by task at block 9 and differences in expert routing between tasks across blocks 6, 9 and 12](assets/routing.)
 
 *Figure 4. With UTER, mean cross-task Jensen–Shannon divergence over shared experts rose from 0.184 to 0.227 bits. The tasks learned more distinct routing patterns.*
 
-![Minimum private-expert execution rates and counts of low-use expert–block pairs with and without UTER](assets/utilization.png)
+![Minimum private-expert execution rates and counts of low-use expert–block pairs with and without UTER](SPUR-MoE/assets/utilization.png)
 
 *Figure 5. Across 48 expert–block pairs, UTER reduced the number used by fewer than 10% of images in every eligible task from six to one. The 10% cutoff is an analysis threshold. Training uses a 2% trigger.*
 
