@@ -9,7 +9,6 @@
   <a href="#training">Training</a> ·
   <a href="#evaluation">Evaluation</a> ·
   <a href="#ablations">Ablations</a> ·
-  <a href="REPRODUCTION.zh-CN.md">中文复现说明</a>
 </p>
 
 **HAR-MoE** uses one Vision Transformer for ultrasound segmentation and classification across **15 datasets and seven organs**. At each mixture-of-experts (MoE) layer, the task router selects eight candidate experts from a pool of 16. The organ router then chooses which four run for that image.
